@@ -66,3 +66,5 @@ python -m unittest discover -s tests -v
 29 tests: Linux/Python 3.12 **28 passed**, one native-window smoke test skipped (cloud has no display). Real CLI and synthetic tables cover masks, dropped fields, deterministic row IDs, neutral headers, formula policies, quoted multiline values, encoding, ragged rejection, private-value-free reports, digest/source-change checks, cancellation and no-overwrite publication. Windows/macOS GUI and rendering have not been verified here; CI matrix included.
 
 MIT.
+
+**Windows UI QA:** hidden Tk 9.0 window creation and natural size check passed after layout adjustment (1153×914 → 1049×724). The window has not been visually inspected on screen.
