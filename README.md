@@ -53,12 +53,16 @@ Selected retained header names are replaced by neutral labels (`COLUMN_N_REDACTE
 - Export rescans source, compares metadata, exact serialized-byte digest and aggregate plan, stages the new file and verifies output. It publishes via a no-overwrite hard link where supported or an exclusive new-file copy otherwise. The fallback is not atomic; on errors/cancel it attempts to remove only its own partial file when identity is verified. Reports cleanup problems if an incomplete/staging file may remain. Power loss may leave temporary data; destination/storage is chosen by you. Close applications writing the source before exporting.
 - Limits: source 128 MiB, projected output 512 MiB, 1 MiB parsed field, 16 MiB encoded record, 1,024 fields per record, user-configurable record limit (default 200,000). Preview performs no persistent writes. This is not a full data-loss-prevention or statistical anonymization system.
 
+## Ambiguous delimiter safety
+
+If more than one candidate delimiter gives a consistently multi-column sample, the tool requires an explicit source delimiter before masking/splitting/export as appropriate. A wrong delimiter can turn quoted multiline cells into additional records; a larger sample-record count is not proof of the correct dialect. Choose the actual source delimiter and repeat inspection/preview.
+
 ## Tests
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-28 tests: Linux/Python 3.12 **27 passed**, one native-window smoke test skipped (cloud has no display). Real CLI and synthetic tables cover masks, dropped fields, deterministic row IDs, neutral headers, formula policies, quoted multiline values, encoding, ragged rejection, private-value-free reports, digest/source-change checks, cancellation and no-overwrite publication. Windows/macOS GUI and rendering have not been verified here; CI matrix included.
+29 tests: Linux/Python 3.12 **28 passed**, one native-window smoke test skipped (cloud has no display). Real CLI and synthetic tables cover masks, dropped fields, deterministic row IDs, neutral headers, formula policies, quoted multiline values, encoding, ragged rejection, private-value-free reports, digest/source-change checks, cancellation and no-overwrite publication. Windows/macOS GUI and rendering have not been verified here; CI matrix included.
 
 MIT.

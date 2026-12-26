@@ -95,11 +95,18 @@ def detect_format(path,options):
             if multi:
                 support,width=max(multi);scores.append((support,support/max(1,len(widths)),name))
         scores.sort(reverse=True)
+        # Competing delimiters can parse different numbers of logical records,
+        # especially with multiline quoted fields. A larger support count is
+        # not evidence that the delimiter is correct when both shapes agree.
+        plausible=[name for support,ratio,name in scores if support>=1 and ratio>=0.9]
+        if len(plausible)>1:
+            raise MaskError('Multiple plausible delimiters in sample. Select the known source delimiter explicitly and preview again.')
         if not scores:delimiter='tab' if path.suffix.casefold()=='.tsv' else 'comma';notes.append('No multi-column separator identified in sample; extension convention used.')
         elif len(scores)>1 and scores[0][:2]==scores[1][:2]:raise MaskError('Ambiguous delimiter sample. Select the known delimiter explicitly.')
         else:
             delimiter=scores[0][2]
             if scores[0][0]<2:notes.append('Only one multi-column sample record; confirm delimiter if uncertain.')
+    if options.delimiter=='auto':notes.append(f'Auto delimiter suggestion: {delimiter}. Verify it matches the intended source columns before masking.')
     return encoding,delimiter,notes
 
 

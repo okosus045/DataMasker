@@ -128,7 +128,7 @@ class App:
             self.preview_button.configure(state='normal' if self.actions else 'disabled')
         if self.plan and self.plan.report['plan_ready']:self.export_button.configure(state='normal')
     def render_inspection(self):
-        r=self.inspection.report;self.summary.set(f"{r['data_rows']:,} data rows · {r['source_columns']} columns · {r['ragged_rows']:,} ragged")
+        r=self.inspection.report;self.summary.set(f"{r['data_rows']:,} data rows · {r['source_columns']} columns · {r['ragged_rows']:,} ragged · {r['input_delimiter']} delimiter")
         self.render_columns();self.render_details(r);self.book.select(1)
     def render_columns(self):
         if not self.inspection:return
@@ -180,6 +180,7 @@ class App:
         self.render_details(r);self.book.select(0)
     def export(self):
         if not self.plan or not self.plan.report['plan_ready'] or self.worker and self.worker.is_alive():return
+        if self.plan.input_options.delimiter=='auto' and not messagebox.askyesno('Confirm source delimiter',f"Auto-detected {self.plan.report['input_delimiter']} delimiter. Confirm it matches the actual source columns. If unsure, choose the delimiter explicitly and inspect again.",parent=self.root):return
         if not messagebox.askyesno('Export selected masking plan?','Only selected columns are masked. Untouched values, header names and row order may still identify people. Create a new local file with this plan?',parent=self.root):return
         if self.plan.policy.escape_formulas and self.plan.report['formula_cells_escaped'] and not messagebox.askyesno('Escape formula-like values?','The selected policy prefixes apostrophes to flagged output cells, including some ordinary negative numbers. Continue with these changes?',parent=self.root):return
         if not self.plan.policy.escape_formulas and self.plan.report['formula_like_output_cells'] and not messagebox.askyesno('Preserve formula-like cells?','Formula-like values are preserved as selected. They may be interpreted by spreadsheet software. Continue?',parent=self.root):return
