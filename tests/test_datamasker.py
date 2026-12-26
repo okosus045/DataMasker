@@ -36,6 +36,14 @@ class MaskTests(unittest.TestCase):
         self.rows([['private','=header'],['=selected-secret','-2'],['other','@cmd']]);r=self.export(dm.Policy(((1,'redact'),)));self.assertEqual(self.read(),[['COLUMN_1_REDACTED',"'=header"],[dm.REDACTED,"'-2"],[dm.REDACTED,"'@cmd"]]);self.assertEqual(r['formula_like_source_cells'],4);self.assertEqual(r['formula_cells_escaped'],3)
     def test_formula_preserve_explicit(self):
         self.rows([['a','b'],['secret','=1']]);r=self.export(dm.Policy(((1,'redact'),),escape_formulas=False));self.assertEqual(self.read()[1][1],'=1');self.assertEqual(r['formula_like_output_cells'],1);self.assertEqual(r['formula_cells_escaped'],0)
+    def test_ambiguous_multiline_delimiter_does_not_leak_selected_column(self):
+        self.src.write_text('name;label,secret\nalice,"PRIVATE_ONE;part1\nPRIVATE_TWO;part2"\nbob,"PRIVATE_THREE;part3\nPRIVATE_FOUR;part4"\n',encoding='utf-8')
+        auto=dm.InputOptions();policy=dm.Policy(((2,'redact'),))
+        with self.assertRaisesRegex(dm.MaskError,'Multiple plausible'):dm.scan(self.src,auto,policy)
+        with self.assertRaises(dm.MaskError):dm.export(self.src,self.dest,auto,policy)
+        self.assertFalse(self.dest.exists())
+        result=dm.export(self.src,self.dest,self.options,policy)
+        self.assertEqual(result['data_rows'],2);self.assertNotIn('PRIVATE_',self.dest.read_text(encoding='utf-8-sig'))
     def test_formula_detection(self):
         for value in ('=1',' -2','\ttext','\ufeff+12','＠a',' \ttext'):self.assertTrue(dm.formula_risky(value))
         self.assertFalse(dm.formula_risky('ordinary'))
